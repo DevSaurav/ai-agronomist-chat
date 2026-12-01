@@ -1,0 +1,31 @@
+# Demo: docker compose up --build   (UI at http://localhost:8080)
+# Local models: docker compose --profile local up --build, then set PROVIDER=ollama
+services:
+  api:
+    build: ./backend
+    environment:
+      PROVIDER: ${PROVIDER:-fake}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      REVIEWER_KEY: ${REVIEWER_KEY:-dev-reviewer}
+      CORS_ORIGINS: http://localhost:8080
+    volumes:
+      - api-data:/app/data
+    ports:
+      - "8000:8000"
+  ui:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+  ollama:
+    image: ollama/ollama
+    profiles: ["local"]
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+volumes:
+  api-data:
+  ollama-data:
